@@ -1,0 +1,74 @@
+#pragma version 8
+txn ApplicationID
+int 0
+==
+bnz main_l10
+txn OnCompletion
+int OptIn
+==
+bnz main_l9
+txn OnCompletion
+int NoOp
+==
+bnz main_l4
+err
+main_l4:
+txna ApplicationArgs 0
+byte "vote1"
+==
+bnz main_l8
+txna ApplicationArgs 0
+byte "vote2"
+==
+bnz main_l7
+err
+main_l7:
+txn Sender
+byte "voted"
+app_local_get
+int 0
+==
+assert
+byte "candidate2_votes"
+byte "candidate2_votes"
+app_global_get
+int 1
++
+app_global_put
+txn Sender
+byte "voted"
+int 1
+app_local_put
+int 1
+return
+main_l8:
+txn Sender
+byte "voted"
+app_local_get
+int 0
+==
+assert
+byte "candidate1_votes"
+byte "candidate1_votes"
+app_global_get
+int 1
++
+app_global_put
+txn Sender
+byte "voted"
+int 1
+app_local_put
+int 1
+return
+main_l9:
+int 1
+return
+main_l10:
+byte "candidate1_votes"
+int 0
+app_global_put
+byte "candidate2_votes"
+int 0
+app_global_put
+int 1
+return
